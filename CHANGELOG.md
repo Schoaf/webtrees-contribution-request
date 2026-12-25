@@ -1,9 +1,14 @@
 # Changelog
 
-## Unreleased
+## 0.4.0
+
+Dutch translation, thanks to TheDutchJewel.
 
 The review link of a request that was discarded meanwhile opens the list of open requests with a note, instead of
 showing an error as JSON.
+
+If the request table is missing although the module was set up, for example after a database was copied without
+it, pages no longer fail with an error and the table is created again on the next page load.
 
 ## 0.3.0
 
