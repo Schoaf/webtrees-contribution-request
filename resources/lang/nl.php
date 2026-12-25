@@ -74,4 +74,5 @@ return [
     'Foto'                                  => 'Foto',
     'Dokument'                              => 'Document',
     'Als Profilbild verwenden (statt des bisherigen)' => 'Gebruiken als profielfoto (in plaats van de huidige)',
+    'Diese Anfrage ist nicht mehr verfügbar.' => 'Dit verzoek is niet meer beschikbaar.',
 ];
