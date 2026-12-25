@@ -26,8 +26,9 @@ No computer needed, wherever you are.
 
 ## How it works
 
-1. **Request:** a signed-in editor picks a person and creates a link. This immediately snapshots that
-   person's key facts (birth/death date and place).
+1. **Request:** a signed-in editor picks a person in [webtrees mobile](https://github.com/Schoaf/webtrees-mobile)
+   (“Ask for help”) and creates a link. webtrees itself has no button for this; other apps can use the
+   `CreateRequest` API. This immediately snapshots that person's key facts (birth/death date and place).
 2. **The link** opens a small, phone-friendly webtrees page — no login required. The person sees exactly
    what was known at request time (not the tree's current, possibly more sensitive state), can correct or
    complete the fields, add a photo - turned the right way round, framed around the person and described -
