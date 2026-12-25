@@ -16,8 +16,10 @@ use Fisharebest\Webtrees\Module\ModuleMenuInterface;
 use Fisharebest\Webtrees\Module\ModuleMenuTrait;
 use Fisharebest\Webtrees\Registry;
 use Fisharebest\Webtrees\Services\MigrationService;
+use Fisharebest\Webtrees\Site;
 use Fisharebest\Webtrees\Tree;
 use Fisharebest\Webtrees\View;
+use Illuminate\Database\QueryException;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 use Throwable;
@@ -193,7 +195,15 @@ SVG;
             return null;
         }
 
-        $unread = $this->unreadCount((int) Auth::id());
+        try {
+            $unread = $this->unreadCount((int) Auth::id());
+        } catch (QueryException) {
+            // The table is missing although the schema version says it exists, e.g. after a
+            // database was copied without it (#5). Reset the version, so the next request creates it.
+            Site::setPreference(self::SCHEMA_SETTING, '0');
+
+            return null;
+        }
 
         if ($unread === 0) {
             return null;

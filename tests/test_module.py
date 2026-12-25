@@ -79,6 +79,16 @@ class Module(unittest.TestCase):
         self.assertEqual({"active": True, "version": version}, r.json)
         self.assertEqual(version, open(os.path.join(environment.MODULE, "latest-version.txt")).read().strip())
 
+    def test_missing_table_is_created_again(self):
+        """A table lost although the schema version is set (#5): the page still loads, the next one recreates it."""
+        environment.sql("DROP TABLE wt_webtreesshare_request")
+        editor = E.session("editor")
+        self.assertEqual(200, editor.page("/tree/tree").status)
+        editor.page("/tree/tree")
+        self.assertTrue(environment.sql(
+            "SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'wt_webtreesshare_request'"))
+        create_request()
+
     def test_only_editors_create_requests(self):
         guest = environment.Session(E.base)
         guest.page("/tree/tree")
