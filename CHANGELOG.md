@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+A request can be started in webtrees itself: the sidebar “Ask for help” on the individual page creates the link,
+copies it or sends it by email, and lists the links still open for that person. Shown to users who may edit the
+person.
+
 ## 0.4.0
 
 Dutch translation, thanks to TheDutchJewel.

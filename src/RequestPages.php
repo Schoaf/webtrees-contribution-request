@@ -23,6 +23,7 @@ use Fisharebest\Webtrees\SiteUser;
 use Fisharebest\Webtrees\Tree;
 use Fisharebest\Webtrees\TreeUser;
 use Fisharebest\Webtrees\Validator;
+use Illuminate\Database\QueryException;
 use Illuminate\Support\Str;
 use Intervention\Image\Drivers\Gd\Driver as GdDriver;
 use Intervention\Image\Drivers\Imagick\Driver as ImagickDriver;
@@ -916,6 +917,39 @@ trait RequestPages
     private function isExpired(object $row): bool
     {
         return strtotime($row->expires_at) < time();
+    }
+
+    /**
+     * The requests this user made for this person that still wait for an answer, newest first.
+     *
+     * @return list<array{url: string, token: string, expires: string}>
+     */
+    private function openRequestsFor(Individual $individual, int $user_id): array
+    {
+        try {
+            $rows = DB::table('webtreesshare_request')
+                ->where('gedcom_id', '=', $individual->tree()->id())
+                ->where('xref', '=', $individual->xref())
+                ->where('creator_user_id', '=', $user_id)
+                ->where('status', '=', 'pending')
+                ->where('expires_at', '>', date('Y-m-d H:i:s'))
+                ->orderByDesc('id')
+                ->get();
+        } catch (QueryException) {
+            return [];
+        }
+
+        $open = [];
+
+        foreach ($rows as $row) {
+            $open[] = [
+                'url'     => $this->requestUrl($individual->tree(), $row->token),
+                'token'   => $row->token,
+                'expires' => $row->expires_at,
+            ];
+        }
+
+        return $open;
     }
 
     private function requestUrl(Tree $tree, string $token): string

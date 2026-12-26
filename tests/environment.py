@@ -164,8 +164,8 @@ class _NoRedirect(urllib.request.HTTPRedirectHandler):
 
 
 class Response:
-    def __init__(self, status, text):
-        self.status, self.text = status, text
+    def __init__(self, status, text, headers=None):
+        self.status, self.text, self.headers = status, text, headers or {}
         try:
             self.json = json.loads(text)
         except ValueError:
@@ -190,9 +190,9 @@ class Session:
     def send(self, req):
         try:
             with self.opener.open(req, timeout=60) as r:
-                return Response(r.status, r.read().decode("utf-8", "replace"))
+                return Response(r.status, r.read().decode("utf-8", "replace"), r.headers)
         except urllib.error.HTTPError as e:
-            return Response(e.code, e.read().decode("utf-8", "replace"))
+            return Response(e.code, e.read().decode("utf-8", "replace"), e.headers)
 
     def page(self, route, **params):
         """GET an HTML page and remember its CSRF token."""

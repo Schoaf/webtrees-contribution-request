@@ -7,6 +7,7 @@ namespace WebtreesShare;
 use Fisharebest\Webtrees\Auth;
 use Fisharebest\Webtrees\Http\RequestHandlers\ModuleAction;
 use Fisharebest\Webtrees\I18N;
+use Fisharebest\Webtrees\Individual;
 use Fisharebest\Webtrees\Menu;
 use Fisharebest\Webtrees\Module\AbstractModule;
 use Fisharebest\Webtrees\Module\ModuleCustomInterface;
@@ -14,6 +15,8 @@ use Fisharebest\Webtrees\Module\ModuleCustomTrait;
 use Fisharebest\Webtrees\Module\ModuleGlobalInterface;
 use Fisharebest\Webtrees\Module\ModuleMenuInterface;
 use Fisharebest\Webtrees\Module\ModuleMenuTrait;
+use Fisharebest\Webtrees\Module\ModuleSidebarInterface;
+use Fisharebest\Webtrees\Module\ModuleSidebarTrait;
 use Fisharebest\Webtrees\Registry;
 use Fisharebest\Webtrees\Services\MigrationService;
 use Fisharebest\Webtrees\Site;
@@ -29,6 +32,7 @@ use function is_string;
 use function json_decode;
 use function response;
 use function route;
+use function view;
 
 /**
  * Entry point of the module: metadata, menu, schema migration and small shared request helpers.
@@ -46,10 +50,11 @@ use function route;
  * Depends on no other module. An app that wants the "ask a relative" feature should check
  * whether this module resolves (see getInfoAction) before showing it, since it is optional.
  */
-class WebtreesShareModule extends AbstractModule implements ModuleCustomInterface, ModuleMenuInterface, ModuleGlobalInterface
+class WebtreesShareModule extends AbstractModule implements ModuleCustomInterface, ModuleMenuInterface, ModuleGlobalInterface, ModuleSidebarInterface
 {
     use ModuleCustomTrait;
     use ModuleMenuTrait;
+    use ModuleSidebarTrait;
     use RequestPages;
 
     public const string MODULE_NAME = 'webtrees-contribution-request';
@@ -158,6 +163,40 @@ class WebtreesShareModule extends AbstractModule implements ModuleCustomInterfac
     public function defaultMenuOrder(): int
     {
         return 100;
+    }
+
+    public function sidebarTitle(Individual $individual): string
+    {
+        return I18N::translate('Um Mithilfe bitten');
+    }
+
+    public function defaultSidebarOrder(): int
+    {
+        return 50;
+    }
+
+    /**
+     * Only for users who may start a request for this person - the same rule as CreateRequest.
+     */
+    public function hasSidebarContent(Individual $individual): bool
+    {
+        return Auth::check() && $this->creatorCanRequestFor($individual, Auth::user());
+    }
+
+    /**
+     * "Ask for help" on the individual page: create a link, copy it or send it by email, and
+     * the links already sent for this person that are still open (#7).
+     */
+    public function getSidebarContent(Individual $individual): string
+    {
+        $tree = $individual->tree();
+
+        return view($this->name() . '::sidebar', [
+            'individual' => $individual,
+            'create_url' => $this->actionUrl('CreateRequest', $tree->name()),
+            'email_url'  => $this->actionUrl('SendRequestEmail', $tree->name()),
+            'open'       => $this->openRequestsFor($individual, (int) Auth::id()),
+        ]);
     }
 
     public function bodyContent(): string

@@ -27,9 +27,9 @@ Angaben auswählen, fertig. Ganz ohne Computer, wo immer du gerade bist.
 
 ## Wie es funktioniert
 
-1. **Anfragen:** Ein angemeldeter Bearbeiter wählt in [webtrees mobile](https://github.com/Schoaf/webtrees-mobile)
-   eine Person aus („Um Mithilfe bitten“) und lässt einen Link erzeugen. In webtrees selbst gibt es dafür keine
-   Schaltfläche; andere Apps können die `CreateRequest`-API nutzen. Dabei wird sofort eine Momentaufnahme der
+1. **Anfragen:** Ein angemeldeter Bearbeiter öffnet eine Person und lässt einen Link erzeugen – in webtrees in
+   der Seitenleiste „Um Mithilfe bitten“ auf der Personenseite, in [webtrees mobile](https://github.com/Schoaf/webtrees-mobile)
+   mit „Um Mithilfe bitten“. Der Link lässt sich dort gleich kopieren oder per E-Mail verschicken. Dabei wird sofort eine Momentaufnahme der
    wichtigsten Angaben zu dieser Person gespeichert (Geburt/Tod, Datum und Ort).
 2. **Der Link** führt zu einer schlichten, für Handys geeigneten webtrees-Seite – kein Login nötig. Die
    angefragte Person sieht genau das, was zum Zeitpunkt der Anfrage bekannt war (nicht den aktuellen Stand

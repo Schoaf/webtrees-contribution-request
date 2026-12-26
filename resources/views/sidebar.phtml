@@ -1,0 +1,145 @@
+<?php
+
+declare(strict_types=1);
+
+use Fisharebest\Webtrees\I18N;
+use Fisharebest\Webtrees\Individual;
+use Fisharebest\Webtrees\Registry;
+
+/**
+ * "Ask for help" on the individual page (#7). Creates a link through CreateRequest and sends it
+ * through SendRequestEmail - the same actions the app uses.
+ *
+ * @var Individual                                                 $individual
+ * @var string                                                     $create_url
+ * @var string                                                     $email_url
+ * @var list<array{url: string, token: string, expires: string}> $open
+ */
+
+$id      = 'wtcr-' . e($individual->xref());
+$expires = static fn (string $at): string => I18N::translate(
+    'Gültig bis %s',
+    Registry::timestampFactory()->fromString($at)->isoFormat('LLL')
+);
+
+?>
+
+<div id="<?= $id ?>" class="wtcr-sidebar" data-create-url="<?= e($create_url) ?>" data-email-url="<?= e($email_url) ?>" data-xref="<?= e($individual->xref()) ?>">
+    <p class="small"><?= I18N::translate('Schick einen Link an jemanden, der mehr über %s weiß – ganz ohne Konto.', $individual->fullName()) ?></p>
+
+    <button type="button" class="btn btn-primary btn-sm wtcr-create"><?= I18N::translate('Link erstellen') ?></button>
+
+    <div class="wtcr-new d-none mt-2"></div>
+
+    <?php if ($open !== []) : ?>
+        <h4 class="h6 mt-3"><?= I18N::translate('Offene Anfragen') ?></h4>
+        <?php foreach ($open as $request) : ?>
+            <div class="wtcr-link mb-2" data-url="<?= e($request['url']) ?>" data-token="<?= e($request['token']) ?>">
+                <div class="small text-muted"><?= e($expires($request['expires'])) ?></div>
+            </div>
+        <?php endforeach ?>
+    <?php endif ?>
+
+    <template class="wtcr-template">
+        <div class="input-group input-group-sm">
+            <input type="text" class="form-control wtcr-url" readonly aria-label="<?= I18N::translate('Link') ?>">
+            <button type="button" class="btn btn-outline-secondary wtcr-copy"><?= I18N::translate('Kopieren') ?></button>
+        </div>
+        <details class="mt-1">
+            <summary class="small"><?= I18N::translate('Per E-Mail senden') ?></summary>
+            <form class="wtcr-email mt-1">
+                <input type="text" class="form-control form-control-sm mb-1" name="recipient_name" placeholder="<?= I18N::translate('Name') ?>" aria-label="<?= I18N::translate('Name') ?>">
+                <input type="email" class="form-control form-control-sm mb-1" name="recipient_email" required placeholder="<?= I18N::translate('E-Mail-Adresse') ?>" aria-label="<?= I18N::translate('E-Mail-Adresse') ?>">
+                <textarea class="form-control form-control-sm mb-1" name="personal_message" rows="3" placeholder="<?= I18N::translate('Persönliche Nachricht (optional)') ?>" aria-label="<?= I18N::translate('Persönliche Nachricht (optional)') ?>"></textarea>
+                <button type="submit" class="btn btn-secondary btn-sm"><?= I18N::translate('Abschicken') ?></button>
+                <span class="small ms-1 wtcr-status" role="status"></span>
+            </form>
+        </details>
+    </template>
+</div>
+
+<script>
+(() => {
+    const root = document.getElementById(<?= json_encode($id) ?>);
+    const csrf = () => document.querySelector('meta[name=csrf]')?.content ?? '';
+    const texts = <?= json_encode([
+        'copied' => I18N::translate('Kopiert'),
+        'sent'   => I18N::translate('Die E-Mail wurde gesendet.'),
+        'failed' => I18N::translate('Das hat nicht geklappt. Bitte versuche es noch einmal.'),
+    ]) ?>;
+
+    const post = async (url, body) => {
+        const response = await fetch(url, {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json', 'X-CSRF-TOKEN': csrf()},
+            body: JSON.stringify(body),
+            credentials: 'same-origin',
+        });
+        const json = await response.json().catch(() => ({}));
+        if (!response.ok || !json.ok) throw new Error(json.error || String(response.status));
+        return json;
+    };
+
+    // Link box with copy button and email form, for a new or an open request.
+    const fill = (box, url, token) => {
+        box.append(root.querySelector('.wtcr-template').content.cloneNode(true));
+        const input = box.querySelector('.wtcr-url');
+        input.value = url;
+        input.addEventListener('focus', () => input.select());
+
+        const copy = box.querySelector('.wtcr-copy');
+        copy.addEventListener('click', async () => {
+            try {
+                await navigator.clipboard.writeText(url);
+            } catch {
+                input.select();
+                document.execCommand('copy');
+            }
+            copy.textContent = texts.copied;
+        });
+
+        const form = box.querySelector('.wtcr-email');
+        const status = form.querySelector('.wtcr-status');
+        form.addEventListener('submit', async (event) => {
+            event.preventDefault();
+            const button = form.querySelector('button');
+            button.disabled = true;
+            status.textContent = '';
+            try {
+                await post(root.dataset.emailUrl, {
+                    token: token,
+                    recipient_name: form.recipient_name.value.trim(),
+                    recipient_email: form.recipient_email.value.trim(),
+                    personal_message: form.personal_message.value.trim(),
+                });
+                status.textContent = texts.sent;
+                form.reset();
+            } catch {
+                status.textContent = texts.failed;
+            } finally {
+                button.disabled = false;
+            }
+        });
+    };
+
+    root.querySelectorAll('.wtcr-link').forEach((box) => fill(box, box.dataset.url, box.dataset.token));
+
+    const create = root.querySelector('.wtcr-create');
+    const fresh = root.querySelector('.wtcr-new');
+    create.addEventListener('click', async () => {
+        create.disabled = true;
+        try {
+            const json = await post(root.dataset.createUrl, {xref: root.dataset.xref});
+            const token = new URL(json.url, location.href).searchParams.get('token');
+            fresh.replaceChildren();
+            fill(fresh, json.url, token);
+            fresh.classList.remove('d-none');
+            create.classList.add('d-none');
+        } catch {
+            fresh.textContent = texts.failed;
+            fresh.classList.remove('d-none');
+            create.disabled = false;
+        }
+    });
+})();
+</script>

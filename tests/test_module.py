@@ -79,6 +79,23 @@ class Module(unittest.TestCase):
         self.assertEqual({"active": True, "version": version}, r.json)
         self.assertEqual(version, open(os.path.join(environment.MODULE, "latest-version.txt")).read().strip())
 
+    def test_individual_page_offers_a_request_to_editors(self):
+        """The sidebar "Ask for help" (#7): only editors see it, and it lists their open links for the person."""
+        def individual_page(session):
+            r = session.page("/tree/tree/individual/I1")
+            if r.status in (301, 302) and r.headers.get("Location"):
+                r = session.send(environment.urllib.request.Request(
+                    environment.urllib.parse.urljoin(E.base, r.headers["Location"])))
+            self.assertEqual(200, r.status)
+            return r.text
+
+        self.assertNotIn("wtcr-sidebar", individual_page(E.session("member")))
+        editor, token = create_request()
+        text = individual_page(editor)
+        self.assertIn("wtcr-sidebar", text)
+        self.assertIn(f'data-token="{token}"', text)
+        self.assertIn("CreateRequest", text)
+
     def test_missing_table_is_created_again(self):
         """A table lost although the schema version is set (#5): the page still loads, the next one recreates it."""
         environment.sql("DROP TABLE wt_webtreesshare_request")
