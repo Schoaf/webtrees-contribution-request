@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.5.1
+
+The module is now called “Contribution Request”.
+
 ## 0.5.0
 
 A request can be started in webtrees itself: the sidebar “Ask for help” on the individual page creates the link,
