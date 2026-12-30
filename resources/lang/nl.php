@@ -7,7 +7,6 @@ declare(strict_types=1);
 use Fisharebest\Webtrees\I18N;
 
 return [
-    'Nach Informationen fragen'             => 'Om informatie vragen',
     'Bittet eine Person ohne Konto, Angaben zu einer einzelnen Person im Stammbaum zu ergänzen.' => 'Vraagt iemand zonder account om gegevens over één persoon in de stamboom aan te vullen.',
     'Anfragen'                              => 'Verzoeken',
     'Link nicht mehr gültig'                => 'Link niet langer geldig',

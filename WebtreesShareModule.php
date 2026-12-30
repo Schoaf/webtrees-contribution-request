@@ -101,7 +101,7 @@ class WebtreesShareModule extends AbstractModule implements ModuleCustomInterfac
 
     public function title(): string
     {
-        return I18N::translate('Nach Informationen fragen');
+        return 'Contribution Request';
     }
 
     public function description(): string
