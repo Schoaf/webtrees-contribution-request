@@ -130,7 +130,7 @@ class WebtreesShareModule extends AbstractModule implements ModuleCustomInterfac
 
     public function customModuleVersion(): string
     {
-        return '0.5.1';
+        return '0.5.2';
     }
 
     /**

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.5.2
+
+The module describes itself for the module catalog: title, categories and screenshots in `composer.json`.
+
 ## 0.5.1
 
 The module is now called “Contribution Request”.
