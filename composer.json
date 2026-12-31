@@ -1,0 +1,29 @@
+{
+    "name": "schoaf/webtrees-contribution-request",
+    "description": "Ask a relative for a photo or a date with a simple link – no webtrees account needed. Review the answer in webtrees or in the webtrees mobile app.",
+    "type": "webtrees-module",
+    "license": "GPL-3.0-or-later",
+    "authors": [
+        {
+            "name": "Andreas Scharf",
+            "homepage": "https://github.com/Schoaf"
+        }
+    ],
+    "homepage": "https://github.com/Schoaf/webtrees-contribution-request",
+    "conflict": {
+        "fisharebest/webtrees": "<2.2 || >=2.3.0"
+    },
+    "extra": {
+        "webtrees": {
+            "title": "Contribution Request",
+            "categories": ["individual", "media", "apps"],
+            "screenshots": [
+                "docs/catalog.png",
+                "docs/guest-page.png",
+                "docs/review-app.png",
+                "docs/review-web.png"
+            ],
+            "status": "active"
+        }
+    }
+}
