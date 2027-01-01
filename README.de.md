@@ -21,7 +21,7 @@ Angaben auswählen, fertig. Ganz ohne Computer, wo immer du gerade bist.
 
 | | |
 | - | - |
-| webtrees | 2.2.x |
+| webtrees | 2.2.x (für 2.3 siehe [Welche Version?](#welche-version)) |
 | PHP | 8.3 oder neuer |
 | Lizenz | GPL-3.0 |
 
@@ -46,6 +46,18 @@ Angaben auswählen, fertig. Ganz ohne Computer, wo immer du gerade bist.
    sortiert danach, wie viel bei ihnen noch fehlt – ohne dass dafür ein neuer Link erzeugt werden muss.
 
 Ein Link ist **2 Tage** gültig.
+
+## Welche Version?
+
+| webtrees | Modul |
+| - | - |
+| 2.3 oder neuer | 1.x – [neuestes Release](https://github.com/Schoaf/webtrees-contribution-request/releases/latest) |
+| 2.2 | 0.5 – [Release v0.5.3](https://github.com/Schoaf/webtrees-contribution-request/releases/tag/v0.5.3) |
+
+**Vor dem Aktualisieren lesen.** Version 1.0 läuft nur mit webtrees 2.3. Zuerst webtrees aktualisieren, dann das
+Modul. Mit webtrees 2.2 bleibt Version 1.0 ausgeschaltet und sagt das den Administratoren; sonst ändert sich
+nichts. Noch auf webtrees 2.2? Dann bei 0.5 bleiben – webtrees bietet dir dann nur Updates für 0.5 an.
+Umgekehrt bleibt 0.5 mit webtrees 2.3 ausgeschaltet und bittet darum, das Modul zu aktualisieren.
 
 ## Installation
 

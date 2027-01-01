@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.5.3
+
+On webtrees 2.3 the module stays switched off and tells administrators to update it, instead of crashing the
+website. Version 1.0 is for webtrees 2.3.
+
 ## 0.5.2
 
 The module describes itself for the module catalog: title, categories and screenshots in `composer.json`.

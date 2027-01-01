@@ -20,7 +20,7 @@ No computer needed, wherever you are.
 
 | | |
 | - | - |
-| webtrees | 2.2.x |
+| webtrees | 2.2.x (for 2.3 see [Which version?](#which-version)) |
 | PHP | 8.3 or newer |
 | License | GPL-3.0 |
 
@@ -45,6 +45,18 @@ No computer needed, wherever you are.
    next, ranked by how much is still missing for them — no new link needs to be created for that.
 
 A link is valid for **2 days**.
+
+## Which version?
+
+| webtrees | Module |
+| - | - |
+| 2.3 or newer | 1.x – [latest release](https://github.com/Schoaf/webtrees-contribution-request/releases/latest) |
+| 2.2 | 0.5 – [release v0.5.3](https://github.com/Schoaf/webtrees-contribution-request/releases/tag/v0.5.3) |
+
+**Read this before you update.** Version 1.0 only runs on webtrees 2.3. Update webtrees first, then the module.
+On webtrees 2.2, version 1.0 stays switched off and tells administrators so; nothing else changes. Still on
+webtrees 2.2? Stay with 0.5 – webtrees then only offers you updates for 0.5. The other way round, 0.5 stays
+switched off on webtrees 2.3 and asks you to update the module.
 
 ## Installation
 
