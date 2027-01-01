@@ -11,7 +11,7 @@
     ],
     "homepage": "https://github.com/Schoaf/webtrees-contribution-request",
     "conflict": {
-        "fisharebest/webtrees": "<2.2 || >=2.3.0-dev"
+        "fisharebest/webtrees": "<2.3.0-dev"
     },
     "extra": {
         "webtrees": {

@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.0
+
+For webtrees 2.3. On webtrees 2.2 the module stays switched off and asks for version 0.5.
+
 ## 0.5.3
 
 On webtrees 2.3 the module stays switched off and tells administrators to update it, instead of crashing the

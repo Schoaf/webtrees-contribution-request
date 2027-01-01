@@ -22,15 +22,15 @@ jobs:
       - name: PHP syntax check
         run: find . -name '*.php' -not -path './.git/*' -print0 | xargs -0 -n1 php -l
 
-      # Tag, customModuleVersion() and latest-version.txt (what webtrees checks
+      # Tag, customModuleVersion() and latest-version-2.3.txt (what webtrees checks
       # for its "new version available" notice) must all say the same.
       - name: Check version
         id: version
         run: |
           TAG="${GITHUB_REF_NAME#v}"
           CODE=$(grep -A2 'function customModuleVersion' WebtreesShareModule.php | grep -oE "[0-9]+\.[0-9]+\.[0-9]+")
-          FILE=$(tr -d '[:space:]' < latest-version.txt)
-          echo "tag=$TAG code=$CODE latest-version.txt=$FILE"
+          FILE=$(tr -d '[:space:]' < latest-version-2.3.txt)
+          echo "tag=$TAG code=$CODE latest-version-2.3.txt=$FILE"
           [ "$TAG" = "$CODE" ] && [ "$TAG" = "$FILE" ] || { echo "::error::Versions differ"; exit 1; }
           echo "version=$TAG" >> "$GITHUB_OUTPUT"
 

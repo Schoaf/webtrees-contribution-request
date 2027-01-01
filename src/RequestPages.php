@@ -4,10 +4,12 @@ declare(strict_types=1);
 
 namespace WebtreesShare;
 
+use Fisharebest\Database\Exceptions\QueryException;
 use Fisharebest\Webtrees\Auth;
 use Fisharebest\Webtrees\Contracts\UserInterface;
 use Fisharebest\Webtrees\DB;
-use Fisharebest\Webtrees\Elements\RestrictionNotice;
+use Fisharebest\Webtrees\Enums\HttpStatusCode;
+use Fisharebest\Webtrees\Enums\Restriction;
 use Fisharebest\Webtrees\Fact;
 use Fisharebest\Webtrees\FlashMessages;
 use Fisharebest\Webtrees\GuestUser;
@@ -23,11 +25,6 @@ use Fisharebest\Webtrees\SiteUser;
 use Fisharebest\Webtrees\Tree;
 use Fisharebest\Webtrees\TreeUser;
 use Fisharebest\Webtrees\Validator;
-use Illuminate\Database\QueryException;
-use Illuminate\Support\Str;
-use Intervention\Image\Drivers\Gd\Driver as GdDriver;
-use Intervention\Image\Drivers\Imagick\Driver as ImagickDriver;
-use Intervention\Image\ImageManager;
 use League\Flysystem\FilesystemException;
 use League\Flysystem\FilesystemOperator;
 use Psr\Http\Message\ResponseInterface;
@@ -35,8 +32,8 @@ use Psr\Http\Message\ServerRequestInterface;
 use Psr\Http\Message\UploadedFileInterface;
 
 use function array_key_exists;
+use function array_keys;
 use function date;
-use function extension_loaded;
 use function is_array;
 use function is_numeric;
 use function preg_replace;
@@ -50,6 +47,7 @@ use function json_decode;
 use function json_encode;
 use function nl2br;
 use function pathinfo;
+use function random_string;
 use function redirect;
 use function response;
 use function sha1;
@@ -291,8 +289,8 @@ trait RequestPages
             $response_data = $this->withPhotoEdits($response_data, $body);
         }
 
-        DB::table('webtreesshare_request')
-            ->where('id', '=', $row->id)
+        DB::query('webtreesshare_request')
+            ->whereEqual('id', $row->id)
             ->update([
                 'response_data' => json_encode($response_data, JSON_THROW_ON_ERROR),
                 'status'        => 'answered',
@@ -384,11 +382,11 @@ trait RequestPages
             // Only still-pending requests - once a request is applied or discarded there's
             // nothing left to act on, so it simply drops off this list rather than sticking
             // around as a "done" entry (there's no separate history view to maintain here).
-            $rows = DB::table('webtreesshare_request')
-                ->where('gedcom_id', '=', $tree->id())
-                ->where('creator_user_id', '=', (int) Auth::id())
-                ->where('status', '=', 'answered')
-                ->orderByDesc('responded_at')
+            $rows = DB::query('webtreesshare_request')->select('*')
+                ->whereEqual('gedcom_id', $tree->id())
+                ->whereEqual('creator_user_id', (int) Auth::id())
+                ->whereEqual('status', 'answered')
+                ->orderBy(DB::descending('responded_at'))
                 ->get();
 
             $urls       = [];
@@ -409,7 +407,7 @@ trait RequestPages
             ]);
         }
 
-        $row = DB::table('webtreesshare_request')->where('id', '=', $id)->first();
+        $row = DB::query('webtreesshare_request')->select('*')->whereEqual('id', $id)->first();
 
         // Most likely cause: this is the "you got a response" email's link, opened in a
         // browser/device with no active webtrees session - send them to log in and straight
@@ -476,7 +474,7 @@ trait RequestPages
     {
         $tree = Validator::attributes($request)->tree();
         $id   = Validator::queryParams($request)->integer('id', 0);
-        $row  = DB::table('webtreesshare_request')->where('id', '=', $id)->first();
+        $row  = DB::query('webtreesshare_request')->select('*')->whereEqual('id', $id)->first();
 
         if ($row === null || (int) $row->creator_user_id !== (int) Auth::id() || (int) $row->gedcom_id !== $tree->id()) {
             return $this->error(404, 'not-found');
@@ -493,7 +491,7 @@ trait RequestPages
         $extension  = pathinfo($photo, PATHINFO_EXTENSION);
         $mime_types = ['jpg' => 'image/jpeg', 'jpeg' => 'image/jpeg', 'png' => 'image/png', 'gif' => 'image/gif', 'webp' => 'image/webp'];
 
-        return response($filesystem->read($photo), 200, [
+        return response($filesystem->read($photo), HttpStatusCode::OK, [
             'content-type' => $mime_types[$extension] ?? 'application/octet-stream',
         ]);
     }
@@ -524,7 +522,7 @@ trait RequestPages
         $extension  = pathinfo($photo, PATHINFO_EXTENSION);
         $mime_types = ['jpg' => 'image/jpeg', 'jpeg' => 'image/jpeg', 'png' => 'image/png', 'gif' => 'image/gif', 'webp' => 'image/webp'];
 
-        return response($filesystem->read($photo), 200, [
+        return response($filesystem->read($photo), HttpStatusCode::OK, [
             'content-type' => $mime_types[$extension] ?? 'application/octet-stream',
         ]);
     }
@@ -539,7 +537,7 @@ trait RequestPages
         $body = $this->body($request);
         $id   = (int) $this->str($body, 'id', '0');
 
-        $row = DB::table('webtreesshare_request')->where('id', '=', $id)->first();
+        $row = DB::query('webtreesshare_request')->select('*')->whereEqual('id', $id)->first();
 
         if ($row === null || (int) $row->creator_user_id !== (int) Auth::id() || (int) $row->gedcom_id !== $tree->id()) {
             return $this->error(404, 'not-found');
@@ -560,8 +558,8 @@ trait RequestPages
 
         $this->applyAcceptedResponse($tree, $individual, $response_data, $accept);
 
-        DB::table('webtreesshare_request')
-            ->where('id', '=', $id)
+        DB::query('webtreesshare_request')
+            ->whereEqual('id', $id)
             ->update(['status' => 'applied', 'applied_at' => date('Y-m-d H:i:s')]);
 
         // Andreas: after accepting one response, jump straight to the next one waiting for
@@ -582,11 +580,11 @@ trait RequestPages
     {
         $tree = Validator::attributes($request)->tree();
 
-        $rows = DB::table('webtreesshare_request')
-            ->where('gedcom_id', '=', $tree->id())
-            ->where('creator_user_id', '=', (int) Auth::id())
-            ->where('status', '=', 'answered')
-            ->orderByDesc('responded_at')
+        $rows = DB::query('webtreesshare_request')->select('*')
+            ->whereEqual('gedcom_id', $tree->id())
+            ->whereEqual('creator_user_id', (int) Auth::id())
+            ->whereEqual('status', 'answered')
+            ->orderBy(DB::descending('responded_at'))
             ->get();
 
         $names = $this->namesFor($tree, $rows);
@@ -615,7 +613,7 @@ trait RequestPages
         $tree = Validator::attributes($request)->tree();
         $id   = Validator::queryParams($request)->integer('id', 0);
 
-        $row = DB::table('webtreesshare_request')->where('id', '=', $id)->first();
+        $row = DB::query('webtreesshare_request')->select('*')->whereEqual('id', $id)->first();
 
         if ($row === null || (int) $row->creator_user_id !== (int) Auth::id() || (int) $row->gedcom_id !== $tree->id()) {
             return $this->error(404, 'not-found');
@@ -670,7 +668,7 @@ trait RequestPages
         $body = $this->body($request);
         $id   = (int) $this->str($body, 'id', '0');
 
-        $row = DB::table('webtreesshare_request')->where('id', '=', $id)->first();
+        $row = DB::query('webtreesshare_request')->select('*')->whereEqual('id', $id)->first();
 
         if ($row === null || (int) $row->creator_user_id !== (int) Auth::id() || (int) $row->gedcom_id !== $tree->id()) {
             return $this->error(404, 'not-found');
@@ -691,8 +689,8 @@ trait RequestPages
 
         $this->applyAcceptedResponse($tree, $individual, $response_data, $accept);
 
-        DB::table('webtreesshare_request')
-            ->where('id', '=', $id)
+        DB::query('webtreesshare_request')
+            ->whereEqual('id', $id)
             ->update(['status' => 'applied', 'applied_at' => date('Y-m-d H:i:s')]);
 
         return response([
@@ -750,12 +748,12 @@ trait RequestPages
      */
     private function nextPendingRequestId(Tree $tree, int $creator_id, int $exclude_id): int|null
     {
-        $row = DB::table('webtreesshare_request')
-            ->where('gedcom_id', '=', $tree->id())
-            ->where('creator_user_id', '=', $creator_id)
-            ->where('status', '=', 'answered')
-            ->where('id', '!=', $exclude_id)
-            ->orderBy('responded_at')
+        $row = DB::query('webtreesshare_request')->select('*')
+            ->whereEqual('gedcom_id', $tree->id())
+            ->whereEqual('creator_user_id', $creator_id)
+            ->whereEqual('status', 'answered')
+            ->whereNotEqual('id', $exclude_id)
+            ->orderBy(DB::ascending('responded_at'))
             ->first();
 
         return $row === null ? null : (int) $row->id;
@@ -786,7 +784,7 @@ trait RequestPages
         $body = $this->body($request);
         $id   = (int) $this->str($body, 'id', '0');
 
-        $row = DB::table('webtreesshare_request')->where('id', '=', $id)->first();
+        $row = DB::query('webtreesshare_request')->select('*')->whereEqual('id', $id)->first();
 
         if ($row === null || (int) $row->creator_user_id !== (int) Auth::id() || (int) $row->gedcom_id !== $tree->id()) {
             return $this->error(404, 'not-found');
@@ -806,7 +804,7 @@ trait RequestPages
             $this->pendingPhotoFilesystem()->delete($pending_photo);
         }
 
-        DB::table('webtreesshare_request')->where('id', '=', $id)->delete();
+        DB::query('webtreesshare_request')->whereEqual('id', $id)->delete();
 
         // Otherwise landing back on the list looks exactly like nothing happened - this is the
         // only feedback a plain redirect gives that the delete actually went through.
@@ -861,7 +859,7 @@ trait RequestPages
         }
 
         $fact   = $individual->facts(['RESN'])->first();
-        $locked = $fact instanceof Fact && str_ends_with($fact->value(), RestrictionNotice::VALUE_LOCKED);
+        $locked = $fact instanceof Fact && str_ends_with($fact->value(), Restriction::Locked->value);
 
         return Auth::isEditor($tree, $user) && !$locked;
     }
@@ -887,11 +885,11 @@ trait RequestPages
             'suggestions'     => $this->relativeSuggestions($individual, $creator),
         ];
 
-        $token      = Str::random(32);
+        $token      = random_string(32);
         $now        = time();
         $expires_at = date('Y-m-d H:i:s', $now + WebtreesShareModule::REQUEST_LIFETIME_SECONDS);
 
-        DB::table('webtreesshare_request')->insert([
+        DB::query('webtreesshare_request')->insert([
             'gedcom_id'       => $tree->id(),
             'xref'            => $individual->xref(),
             'creator_user_id' => $creator->id(),
@@ -911,7 +909,7 @@ trait RequestPages
             return null;
         }
 
-        return DB::table('webtreesshare_request')->where('token', '=', $token)->first();
+        return DB::query('webtreesshare_request')->select('*')->whereEqual('token', $token)->first();
     }
 
     private function isExpired(object $row): bool
@@ -927,13 +925,13 @@ trait RequestPages
     private function openRequestsFor(Individual $individual, int $user_id): array
     {
         try {
-            $rows = DB::table('webtreesshare_request')
-                ->where('gedcom_id', '=', $individual->tree()->id())
-                ->where('xref', '=', $individual->xref())
-                ->where('creator_user_id', '=', $user_id)
-                ->where('status', '=', 'pending')
-                ->where('expires_at', '>', date('Y-m-d H:i:s'))
-                ->orderByDesc('id')
+            $rows = DB::query('webtreesshare_request')->select('*')
+                ->whereEqual('gedcom_id', $individual->tree()->id())
+                ->whereEqual('xref', $individual->xref())
+                ->whereEqual('creator_user_id', $user_id)
+                ->whereEqual('status', 'pending')
+                ->whereGreaterThan('expires_at', date('Y-m-d H:i:s'))
+                ->orderBy(DB::descending('id'))
                 ->get();
         } catch (QueryException) {
             return [];
@@ -1020,7 +1018,7 @@ trait RequestPages
 
     private function individualCount(Tree $tree): int
     {
-        return DB::table('individuals')->where('i_file', '=', $tree->id())->count();
+        return DB::query('individuals')->whereEqual('i_file', $tree->id())->count();
     }
 
     private function requestEmailSubject(string $person_name): string
@@ -1179,9 +1177,9 @@ trait RequestPages
             return 0;
         }
 
-        return DB::table('webtreesshare_request')
-            ->where('creator_user_id', '=', $user_id)
-            ->where('status', '=', 'answered')
+        return DB::query('webtreesshare_request')
+            ->whereEqual('creator_user_id', $user_id)
+            ->whereEqual('status', 'answered')
             ->count();
     }
 
@@ -1224,7 +1222,7 @@ trait RequestPages
         }
 
         $extension = pathinfo($media_file->filename(), PATHINFO_EXTENSION);
-        $filename  = Str::random(24) . ($extension === '' ? '' : '.' . $extension);
+        $filename  = random_string(24) . ($extension === '' ? '' : '.' . $extension);
 
         $this->existingPhotoFilesystem()->write($filename, $content);
 
@@ -1259,7 +1257,7 @@ trait RequestPages
             return '';
         }
 
-        $filename = Str::random(24) . '.' . $extension;
+        $filename = random_string(24) . '.' . $extension;
 
         $this->pendingPhotoFilesystem()->write($filename, $content);
 
@@ -1402,10 +1400,11 @@ trait RequestPages
             return;
         }
 
-        $manager = extension_loaded('imagick') ? new ImageManager(new ImagickDriver()) : new ImageManager(new GdDriver());
-        // Intervention turns counter-clockwise; it applies the camera's orientation (EXIF) when reading.
-        $image = $manager->read($filesystem->read($photo))->rotate(-90 * $turns);
-        $filesystem->write($photo, $image->encodeByExtension(pathinfo($photo, PATHINFO_EXTENSION), quality: 90)->toString());
+        $turned = PhotoTurner::turn($filesystem->read($photo), pathinfo($photo, PATHINFO_EXTENSION), $turns);
+
+        if ($turned !== null) {
+            $filesystem->write($photo, $turned);
+        }
     }
 
     /**
@@ -1420,8 +1419,7 @@ trait RequestPages
             return;
         }
 
-        foreach (I18N::activeLocales() as $locale) {
-            $tag = $locale->languageTag();
+        foreach (array_keys(I18N::activeLanguages()) as $tag) {
 
             if (strtolower($tag) === $wanted || explode('-', strtolower($tag))[0] === $wanted) {
                 if ($tag !== I18N::languageTag()) {

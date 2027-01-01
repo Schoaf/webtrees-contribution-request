@@ -4,7 +4,7 @@ modules_v4/.
 Environment variables:
   PHP           PHP binary (default: php)
   WEBTREES_ZIP  an existing webtrees ZIP instead of downloading one
-  WEBTREES      version to download (default 2.2.6, checksum see CHECKSUMS)
+  WEBTREES      version to download (default 2.3.0-alpha.1, checksum see CHECKSUMS)
 """
 import hashlib
 import http.cookiejar
@@ -30,6 +30,7 @@ MODULE_NAME = "_webtrees-contribution-request_"
 
 CHECKSUMS = {
     "2.2.6": "c6b82f0269733b71de1a160a93eb32029e3467674e9bbfe3956d46a8bb04f925",
+    "2.3.0-alpha.1": "14b3d451993e9817130e7d2c797965cc85d9f13a281157be2abc6257867d1839",
 }
 
 PASSWORD = "test-password-1"
@@ -50,7 +51,7 @@ def _zip():
     own = os.environ.get("WEBTREES_ZIP")
     if own:
         return own
-    version = os.environ.get("WEBTREES", "2.2.6")
+    version = os.environ.get("WEBTREES", "2.3.0-alpha.1")
     target = os.path.join(HERE, ".cache", f"webtrees-{version}.zip")
     os.makedirs(os.path.dirname(target), exist_ok=True)
     if not os.path.isfile(target):
@@ -114,7 +115,7 @@ class Environment:
         self._wait()
 
         fields = {
-            "lang": "de", "tblpfx": "wt_", "baseurl": "", "dbtype": "sqlite", "dbhost": "", "dbport": "",
+            "lang": "de", "tblpfx": "wt_", "baseurl": self.base.rstrip("/"), "dbtype": "sqlite", "dbhost": "", "dbport": "",
             "dbuser": "", "dbpass": "", "dbname": "webtrees", "wtname": "Admin", "wtuser": "admin",
             "wtpass": PASSWORD, "wtemail": "admin@example.invalid", "step": "6",
         }

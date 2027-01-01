@@ -77,7 +77,7 @@ class Module(unittest.TestCase):
                             open(os.path.join(environment.MODULE, "WebtreesShareModule.php")).read()).group(1)
         r = environment.Session(E.base).get("Info")
         self.assertEqual({"active": True, "version": version}, r.json)
-        self.assertEqual(version, open(os.path.join(environment.MODULE, "latest-version.txt")).read().strip())
+        self.assertEqual(version, open(os.path.join(environment.MODULE, "latest-version-2.3.txt")).read().strip())
 
     def test_individual_page_offers_a_request_to_editors(self):
         """The sidebar "Ask for help" (#7): only editors see it, and it lists their open links for the person."""

@@ -20,7 +20,7 @@ No computer needed, wherever you are.
 
 | | |
 | - | - |
-| webtrees | 2.2.x (for 2.3 see [Which version?](#which-version)) |
+| webtrees | 2.3.x (for 2.2 see [Which version?](#which-version)) |
 | PHP | 8.3 or newer |
 | License | GPL-3.0 |
 
@@ -104,8 +104,9 @@ server (`photo_turns`, quarter turns clockwise); the frame (`crop_top`, `crop_le
 
 ## Releasing
 
-Bump `customModuleVersion()` and `latest-version.txt`, add a section to `CHANGELOG.md`, then push a tag
+Bump `customModuleVersion()` and `latest-version-2.3.txt`, add a section to `CHANGELOG.md`, then push a tag
 `v<version>`. The release workflow checks that all three match, builds the ZIP and publishes the release.
+`latest-version.txt` stays at the last 0.x version: webtrees 2.2 sites check it for updates.
 
 ## Buy me a bagel 🥯
 

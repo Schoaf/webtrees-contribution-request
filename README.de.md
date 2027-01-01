@@ -21,7 +21,7 @@ Angaben auswählen, fertig. Ganz ohne Computer, wo immer du gerade bist.
 
 | | |
 | - | - |
-| webtrees | 2.2.x (für 2.3 siehe [Welche Version?](#welche-version)) |
+| webtrees | 2.3.x (für 2.2 siehe [Welche Version?](#welche-version)) |
 | PHP | 8.3 oder neuer |
 | Lizenz | GPL-3.0 |
 
@@ -103,9 +103,10 @@ Medienobjekt.
 
 ## Release
 
-`customModuleVersion()` und `latest-version.txt` erhöhen, einen Abschnitt in `CHANGELOG.md` ergänzen, dann
+`customModuleVersion()` und `latest-version-2.3.txt` erhöhen, einen Abschnitt in `CHANGELOG.md` ergänzen, dann
 einen Tag `v<Version>` pushen. Der Release-Workflow prüft, dass alle drei passen, baut das ZIP und
 veröffentlicht das Release.
+`latest-version.txt` bleibt auf der letzten 0.x-Version: Seiten mit webtrees 2.2 prüfen darin auf Updates.
 
 ## Buy me a bagel 🥯
 

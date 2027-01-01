@@ -30,9 +30,9 @@ use function strlen;
 use function substr;
 use function version_compare;
 
-// This version is for webtrees 2.2. Its code would crash webtrees 2.3, so there it stays inactive
-// and asks administrators to update it.
-if (version_compare(Webtrees::VERSION, '2.3.0-dev', '>=')) {
+// This version is for webtrees 2.3. Its code would crash webtrees 2.2, so there it stays inactive
+// and asks administrators to install the version for webtrees 2.2.
+if (version_compare(Webtrees::VERSION, '2.3.0-dev', '<')) {
     try {
         if (Auth::isAdmin()) {
             // Modules load before webtrees sets up its translations, so take the language from the session.
@@ -43,8 +43,8 @@ if (version_compare(Webtrees::VERSION, '2.3.0-dev', '>=')) {
             }
 
             $message = str_starts_with($language, 'de')
-                ? 'Contribution Request 0.5.3 funktioniert nicht mit webtrees ' . Webtrees::VERSION . ' und ist deshalb ausgeschaltet. Bitte aktualisiere das Modul auf Version 1.0 oder neuer.'
-                : 'Contribution Request 0.5.3 does not work with webtrees ' . Webtrees::VERSION . ' and has been switched off. Please update the module to version 1.0 or later.';
+                ? 'Contribution Request 1.0.0 braucht webtrees 2.3 und ist deshalb ausgeschaltet. Für webtrees ' . Webtrees::VERSION . ' installiere bitte Version 0.5.'
+                : 'Contribution Request 1.0.0 needs webtrees 2.3 and has been switched off. For webtrees ' . Webtrees::VERSION . ', please install version 0.5.';
             $pending = Session::get('flash_messages');
 
             if (!is_array($pending) || !in_array($message, array_column($pending, 'text'), true)) {

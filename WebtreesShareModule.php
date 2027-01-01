@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace WebtreesShare;
 
+use Fisharebest\Database\Exceptions\QueryException;
 use Fisharebest\Webtrees\Auth;
 use Fisharebest\Webtrees\Http\RequestHandlers\ModuleAction;
 use Fisharebest\Webtrees\I18N;
@@ -17,15 +18,11 @@ use Fisharebest\Webtrees\Module\ModuleMenuInterface;
 use Fisharebest\Webtrees\Module\ModuleMenuTrait;
 use Fisharebest\Webtrees\Module\ModuleSidebarInterface;
 use Fisharebest\Webtrees\Module\ModuleSidebarTrait;
-use Fisharebest\Webtrees\Registry;
-use Fisharebest\Webtrees\Services\MigrationService;
 use Fisharebest\Webtrees\Site;
 use Fisharebest\Webtrees\Tree;
 use Fisharebest\Webtrees\View;
-use Illuminate\Database\QueryException;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
-use Throwable;
 
 use function is_array;
 use function is_string;
@@ -130,7 +127,7 @@ class WebtreesShareModule extends AbstractModule implements ModuleCustomInterfac
 
     public function customModuleVersion(): string
     {
-        return '0.5.3';
+        return '1.0.0';
     }
 
     /**
@@ -139,7 +136,7 @@ class WebtreesShareModule extends AbstractModule implements ModuleCustomInterfac
      */
     public function customModuleLatestVersionUrl(): string
     {
-        return 'https://raw.githubusercontent.com/Schoaf/webtrees-contribution-request/main/latest-version.txt';
+        return 'https://raw.githubusercontent.com/Schoaf/webtrees-contribution-request/main/latest-version-2.3.txt';
     }
 
     public function customModuleSupportUrl(): string
@@ -151,8 +148,10 @@ class WebtreesShareModule extends AbstractModule implements ModuleCustomInterfac
     {
         View::registerNamespace($this->name(), $this->resourcesFolder() . 'views/');
 
-        Registry::container()->get(MigrationService::class)
-            ->updateSchema('WebtreesShare\Migrations', self::SCHEMA_SETTING, self::SCHEMA_VERSION);
+        if (Site::getPreference(self::SCHEMA_SETTING) !== (string) self::SCHEMA_VERSION) {
+            RequestTable::create();
+            Site::setPreference(self::SCHEMA_SETTING, (string) self::SCHEMA_VERSION);
+        }
     }
 
     public function resourcesFolder(): string
@@ -260,13 +259,7 @@ SVG;
      */
     private function actionUrl(string $action, string|null $tree, array $params = []): string
     {
-        $all = ['module' => $this->name(), 'action' => $action, 'tree' => $tree] + $params;
-
-        try {
-            return route('module', $all);
-        } catch (Throwable) {
-            return route(ModuleAction::class, $all);
-        }
+        return route(ModuleAction::class, ['module' => $this->name(), 'action' => $action, 'tree' => $tree] + $params);
     }
 
     /**

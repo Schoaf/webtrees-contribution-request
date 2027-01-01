@@ -4,7 +4,7 @@
 
 declare(strict_types=1);
 
-use Fisharebest\Webtrees\I18N;
+use Fisharebest\Webtrees\I18N\Translation;
 
 return [
     'Bittet eine Person ohne Konto, Angaben zu einer einzelnen Person im Stammbaum zu ergänzen.' => 'Vraagt iemand zonder account om gegevens over één persoon in de stamboom aan te vullen.',
@@ -33,7 +33,7 @@ return [
     'Deine Angaben wurden übermittelt. Vielen Dank für Deine Hilfe!' => 'Je gegevens zijn verzonden. Hartelijk dank voor je hulp!',
     'Stammbaum hier ansehen'                => 'Bekijk hier de stamboom',
     'Möchtest Du auch bei einer dieser Personen helfen?' => 'Wil je ook helpen bij een van deze personen?',
-    '%s fehlende Angabe' . I18N::PLURAL . '%s fehlende Angaben' => '%s ontbrekend gegeven' . I18N::PLURAL . '%s ontbrekende gegevens',
+    '%s fehlende Angabe' . Translation::PLURAL_SEPARATOR . '%s fehlende Angaben' => '%s ontbrekend gegeven' . Translation::PLURAL_SEPARATOR . '%s ontbrekende gegevens',
     'Person'                                => 'Persoon',
     'Von'                                   => 'Van',
     'Ansehen'                               => 'Bekijken',
